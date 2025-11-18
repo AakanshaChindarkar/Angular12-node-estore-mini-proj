@@ -1,0 +1,277 @@
+<div class="container mt-5">
+  <h1 class="text-center mb-4">Admin Dashboard</h1>
+
+  <!-- =================== Categories =================== -->
+  <div class="card mb-4">
+    <div
+      class="card-header bg-primary text-white d-flex justify-content-between align-items-center"
+    >
+      Categories
+      <!-- <button class="btn btn-sm btn-success" (click)="downloadAllProducts()">
+        Download Products
+      </button> -->
+    </div>
+    <div class="card-body">
+      <!-- Add Category Form -->
+      <form
+        [formGroup]="categoryForm"
+        (ngSubmit)="createCategory()"
+        class="mb-3 d-flex"
+      >
+        <input
+          type="text"
+          class="form-control me-2"
+          placeholder="New Category"
+          formControlName="name"
+        />
+        <button type="submit" class="btn btn-primary">Add</button>
+      </form>
+      <div
+        class="text-danger mb-2"
+        *ngIf="
+          categoryForm.controls.name.invalid &&
+          (categoryForm.controls.name.touched ||
+            categoryForm.controls.name.dirty)
+        "
+      >
+        Name is required and should be at least 2 characters.
+      </div>
+
+      <!-- Categories Table -->
+      <table class="table table-bordered table-hover">
+        <thead class="thead-light">
+          <tr>
+            <th>Name</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let c of categories">
+            <td>{{ c.name }}</td>
+            <td>
+              <button
+                class="btn btn-sm btn-primary me-2"
+                (click)="editCategory(c)"
+              >
+                Edit
+              </button>
+              <button
+                class="btn btn-sm btn-danger"
+                (click)="deleteCategory(c.id)"
+              >
+                Delete
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Edit Category Form -->
+      <form
+        [formGroup]="editCategoryForm"
+        *ngIf="editCategoryForm.value.id"
+        (ngSubmit)="updateCategory()"
+        class="mt-3 d-flex"
+      >
+        <input type="text" class="form-control me-2" formControlName="name" />
+        <button type="submit" class="btn btn-warning">Update</button>
+      </form>
+      <div
+        class="text-danger mt-1"
+        *ngIf="
+          editCategoryForm.value.id &&
+          editCategoryForm.controls.name.invalid &&
+          (editCategoryForm.controls.name.touched ||
+            editCategoryForm.controls.name.dirty)
+        "
+      >
+        Name is required and should be at least 2 characters.
+      </div>
+
+      <!-- Bulk Upload Categories -->
+      <div class="mt-3">
+        <input type="file" (change)="bulkUploadCategories($event)" />
+        <button class="btn btn-secondary mt-2" (click)="uploadCategoryFile()">
+          Upload Category File
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== Products =================== -->
+  <div class="card mb-4">
+    <div
+      class="card-header bg-success text-white d-flex justify-content-between align-items-center"
+    >
+      Products
+      <button class="btn btn-primary me-2" (click)="downloadAllProducts()">
+        Download All
+      </button>
+    </div>
+    <div class="card-body">
+      <!-- Add Product Form -->
+      <form
+        [formGroup]="productForm"
+        (ngSubmit)="createProduct()"
+        class="mb-3 d-flex flex-wrap"
+      >
+        <div class="me-2">
+          <input
+            type="text"
+            class="form-control"
+            placeholder="Product Name"
+            formControlName="name"
+          />
+        </div>
+
+        <div class="me-2">
+          <input
+            type="number"
+            class="form-control"
+            placeholder="Price"
+            formControlName="price"
+          />
+        </div>
+
+        <div class="me-2">
+          <select class="form-control" formControlName="categoryId">
+            <option value="" disabled>Select Category</option>
+            <option *ngFor="let c of categories" [value]="c.id">
+              {{ c.name }}
+            </option>
+          </select>
+        </div>
+
+        <div class="">
+          <button type="submit" class="btn btn-primary">Add Product</button>
+        </div>
+      </form>
+      <div
+        class="text-danger"
+        *ngIf="
+          productForm.controls.name.invalid &&
+          (productForm.controls.name.touched || productForm.controls.name.dirty)
+        "
+      >
+        Name is required and should be at least 2 characters.
+      </div>
+      <div
+        class="text-danger"
+        *ngIf="
+          productForm.controls.price.invalid &&
+          (productForm.controls.price.touched ||
+            productForm.controls.price.dirty)
+        "
+      >
+        Price is required and must be > 0.
+      </div>
+      <div
+        class="text-danger"
+        *ngIf="
+          productForm.controls.categoryId.invalid &&
+          (productForm.controls.categoryId.touched ||
+            productForm.controls.categoryId.dirty)
+        "
+      >
+        Category is required.
+      </div>
+      <!-- Products Table -->
+      <table class="table table-bordered table-hover">
+        <thead class="thead-light">
+          <tr>
+            <th>Name</th>
+            <th>Price</th>
+            <th>Category</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let p of filteredProducts">
+            <td>{{ p.name }}</td>
+            <td>{{ p.price }}</td>
+            <td>{{ p.categoryId }}</td>
+            <td>
+              <button
+                class="btn btn-sm btn-primary me-2"
+                (click)="editProduct(p)"
+              >
+                Edit
+              </button>
+              <button
+                class="btn btn-sm btn-danger"
+                (click)="deleteProduct(p.id)"
+              >
+                Delete
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Edit Product Form -->
+      <form
+        [formGroup]="editProductForm"
+        *ngIf="editProductForm.value.id"
+        (ngSubmit)="updateProduct()"
+        class="mt-3 d-flex flex-wrap"
+      >
+        <div class="me-2">
+          <input type="text" class="form-control" formControlName="name" />
+        </div>
+
+        <div class="me-2">
+          <input type="number" class="form-control" formControlName="price" />
+        </div>
+
+        <div class="me-2">
+          <select class="form-control" formControlName="categoryId">
+            <option *ngFor="let c of categories" [value]="c.id">
+              {{ c.name }}
+            </option>
+          </select>
+        </div>
+
+        <div class="">
+          <button type="submit" class="btn btn-warning">Update</button>
+        </div>
+      </form>
+      <div
+        class="text-danger mt-1"
+        *ngIf="
+          editProductForm.controls.name.invalid &&
+          (editProductForm.controls.name.touched ||
+            editProductForm.controls.name.dirty)
+        "
+      >
+        Name is required and should be at least 2 characters.
+      </div>
+      <div
+        class="text-danger mt-1"
+        *ngIf="
+          editProductForm.controls.price.invalid &&
+          (editProductForm.controls.price.touched ||
+            editProductForm.controls.price.dirty)
+        "
+      >
+        Price is required and must be ≥ 0.
+      </div>
+      <div
+        class="text-danger mt-1"
+        *ngIf="
+          editProductForm.controls.categoryId.invalid &&
+          (editProductForm.controls.categoryId.touched ||
+            editProductForm.controls.categoryId.dirty)
+        "
+      >
+        Category is required.
+      </div>
+      <!-- Bulk Upload Products -->
+      <div class="mt-3">
+        <input type="file" (change)="bulkUploadProducts($event)" />
+        <button class="btn btn-secondary mt-2" (click)="uploadProductFile()">
+          Upload Product File
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

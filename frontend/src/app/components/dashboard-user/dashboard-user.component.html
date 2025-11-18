@@ -1,0 +1,50 @@
+<div class="container mt-5">
+  <h1 class="text-center mb-4">User Dashboard</h1>
+
+  <!-- Category Filter -->
+  <div class="card mb-4">
+    <div class="card-header bg-primary text-white">
+      Filter Products by Category
+    </div>
+    <div class="card-body">
+      <form [formGroup]="filterForm" class="d-flex align-items-center">
+        <select class="form-control me-2" formControlName="categoryId">
+          <option value="">All Categories</option>
+          <option *ngFor="let c of categories" [value]="c.id">
+            {{ c.name }}
+          </option>
+        </select>
+      </form>
+    </div>
+  </div>
+
+  <!-- Products Table -->
+  <div class="card">
+    <div class="card-header bg-success text-white">Products</div>
+    <div class="card-body">
+      <table class="table table-bordered table-hover">
+        <thead class="thead-light">
+          <tr>
+            <th>Name</th>
+            <th>Price</th>
+            <th>Category</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let p of filteredProducts">
+            <td>{{ p.name }}</td>
+            <td>{{ p.price }}</td>
+            <td>
+              {{ getCategoryName(p.categoryId) }}
+            </td>
+          </tr>
+
+          <!-- No Products Found -->
+          <tr *ngIf="filteredProducts.length === 0">
+            <td colspan="3" class="text-center">No products available.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

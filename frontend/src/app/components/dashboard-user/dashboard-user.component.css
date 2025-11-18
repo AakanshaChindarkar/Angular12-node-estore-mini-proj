@@ -1,0 +1,13 @@
+/* Optional styling */
+.card-header {
+  font-weight: bold;
+}
+
+.table th,
+.table td {
+  vertical-align: middle;
+}
+
+select.form-control {
+  max-width: 300px;
+}
